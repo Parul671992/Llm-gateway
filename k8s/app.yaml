@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llm-gateway
+  namespace: llm-gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: llm-gateway
+  template:
+    metadata:
+      labels:
+        app: llm-gateway
+    spec:
+      imagePullSecrets:
+        - name: ecr-pull
+      containers:
+        - name: llm-gateway
+          image: 029096972323.dkr.ecr.us-east-2.amazonaws.com/llm-gateway:v2
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: llm-gateway-secrets
+          env:
+            - name: SPRING_DATA_REDIS_HOST
+              value: redis
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://postgres:5432/llmgateway
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            periodSeconds: 5
+          resources:
+            requests:
+              memory: 512Mi
+              cpu: 250m
+            limits:
+              memory: 768Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: llm-gateway
+  namespace: llm-gateway
+spec:
+  selector:
+    app: llm-gateway
+  ports:
+    - port: 8080
+      targetPort: 8080
