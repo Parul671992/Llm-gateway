@@ -36,6 +36,11 @@ gateway:
     key-cache-ttl: 5m
   rate-limit:
     requests-per-minute: 20
+  request-log:
+    enabled: false
+    region: us-east-2
+    table-name: llm-gateway-requests
+    ttl: 30d  
 
 llm:
   primary:

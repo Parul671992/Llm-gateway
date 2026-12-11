@@ -15,6 +15,7 @@ import java.util.Optional;
 import com.parul.llmgateway.tenant.AdminAuthFilter;
 import com.parul.llmgateway.tenant.ApiKeyService;
 import com.parul.llmgateway.tenant.RateLimitFilter;
+import com.parul.llmgateway.requestlog.RequestLogService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,6 +42,9 @@ class AskControllerTest {
 
     @MockitoBean
     ApiKeyService apiKeyService;
+
+    @MockitoBean
+    RequestLogService requestLogService;
 
     @BeforeEach
     void setUp() {
