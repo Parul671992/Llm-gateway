@@ -17,7 +17,7 @@ spec:
         - name: ecr-pull
       containers:
         - name: llm-gateway
-          image: 029096972323.dkr.ecr.us-east-2.amazonaws.com/llm-gateway:v2
+          image: 029096972323.dkr.ecr.us-east-2.amazonaws.com/llm-gateway:v3
           ports:
             - containerPort: 8080
           envFrom:
@@ -28,6 +28,8 @@ spec:
               value: redis
             - name: SPRING_DATASOURCE_URL
               value: jdbc:postgresql://postgres:5432/llmgateway
+            - name: GATEWAY_REQUESTLOG_ENABLED
+              value: "true"
           startupProbe:
             httpGet:
               path: /actuator/health/liveness
